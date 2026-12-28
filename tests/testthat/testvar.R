@@ -22,3 +22,19 @@ test_that("vartest statistic and pvalue are correct on deterministic (large) sam
   expect_equal(result_stat,-0.5778)
   expect_equal(round(result$p.value,4),0.5639)
 })
+
+
+test_that("vartest formula interface works", {
+
+  data <- data.frame(
+    x = rnorm(100),
+    group = rep(c("A", "B"), each=50)
+  )
+
+  expect_equal(
+    vartest(x ~ group, data)$p.value,
+    vartest(x ~ group, data=data)$p.value
+  )
+})
+
+

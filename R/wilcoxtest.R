@@ -201,10 +201,9 @@ wilcoxtest.default=function(x,y=NULL,alternative="two.sided",ties.break="none",p
 }
 
 #' @export
-wilcoxtest.formula=function(x,y=NULL,alternative="two.sided",ties.break="none",paired=FALSE,data=list(),...)
+wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",ties.break="none",paired=FALSE,...)
   #wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",ties.break="none",paired=FALSE)
 {
-  formula<-x
   mf <- stats::model.frame(formula=formula, data=data)
   response <- attr(attr(mf, "terms"), "response")
   Fact<-factor(mf[[-response]])

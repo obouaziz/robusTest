@@ -60,9 +60,8 @@ vartest.default=function(x,y,alternative="two.sided",conf.level=0.95,...)
 }
 
 #' @export
-vartest.formula <- function(x,y,data=list(),...)#,alternative="two.sided"
+vartest.formula <- function(formula,data=list(),...)#,alternative="two.sided"
 {
-  formula<-x
   mf <- stats::model.frame(formula=formula, data=data)
   #Fact<-as.factor(Fact)
   #reg<-lm(model.response(mf)~Fact)
