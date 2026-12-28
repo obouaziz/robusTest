@@ -37,6 +37,21 @@ test_that("Independent test on deterministic (n=150) sample",{
   expect_true(abs(0.2144-result$p.value)<=0.02)
 })
 
+test_that("rep_random works without ties", {
+
+  set.seed(123)
+
+  n <- 500
+  x <- runif(n)
+  y <- rnorm(n)
+
+  res <- indeptest(x, y, ties.break="rep_random")
+
+  expect_s3_class(res, "indeptest")
+  expect_true(is.finite(res$statistic))
+  expect_true(is.finite(res$p.value))
+})
+
 # n=40
 # power_res=rep(NA,1000)
 # for (i in 1:1000)

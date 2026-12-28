@@ -16,10 +16,16 @@
 #'
 #' For observations (x1,y1), ..., (x_n,y_n), the bivariate e.c.d.f.
 #' (empirical cumulative distribution function) Fn is defined as:
-#' \deqn{Fn(t1,t2) = sum_{i=1}^n Indicator(xi<=t1,yi<=t2)/n.}
+#' \deqn{
+#' F_n(t_1,t_2) =
+#' \frac{1}{n}\sum_{i=1}^n
+#' \mathbf{1}\{X_i \leq t_1,Y_i \leq t_2\}
+#' }{
+#' Fn(t1,t2) = (1/n) sum_i=1^n I(Xi <= t1, Yi <= t2)
+#' }
 #'
 #' Let Fn(t1) and Fn(t2) be the marginals e.c.d.f. The test statistic is defined as:
-#' \deqn{n^(1/2) sup_{t1,t2} |Fn(t1,t2)-Fn(t1)*Fn(t2)|.}
+#' \deqn{\sqrt{n}\sup_{t_1,t_2}|F_n(t_1,t_2)-F_n(t_1)\cdot F_n(t_2)|}{n^(1/2) sup_{t1,t2} |Fn(t1,t2)-Fn(t1)*Fn(t2)|.}
 #'
 #'Under H0 the test statistic is distribution free and is equivalent to
 #'the same test statistic computed for two independent continuous uniform variables in \eqn{[0,1]},
@@ -118,11 +124,13 @@ indeptest.default<-function (x,y,N=50000,simu=FALSE,ties.break="none",nb_tiebrea
         result=pval_comput(newx,newy,simu=simu,N=N)
         pval_vect[j]<-result$Pval
         stat_vect[j]<-result$Tn
-        Pval=mean(pval_vect)
-        Tn=mean(stat_vect)
       }
+      Pval=mean(pval_vect)
+      Tn=mean(stat_vect)
     } else {
-      Pval<-pval_comput(x,y,simu=simu,N=N)
+      result <- pval_comput(x,y,simu=simu,N=N)
+      Pval<-result$Pval
+      Tn <- result$Tn
       }
     } else {
   dupliX=duplicated(x)
