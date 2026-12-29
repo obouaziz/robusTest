@@ -9,7 +9,7 @@ wilcoxtest(
   y = NULL,
   alternative = "two.sided",
   simu = "auto",
-  N = 5e+05,
+  N = 1e+05,
   ties.break = "none",
   paired = FALSE,
   ...
@@ -20,13 +20,15 @@ wilcoxtest(
 
 \item{alternative}{indicates the alternative hypothesis and must be one of "two.sided", "greater" or "less".}
 
-\item{simu}{A logical value or the character string \code{"auto"}. It is used only for the independent version of the test.
+\item{simu}{a logical value or the character string \code{"auto"}. It is used only for the independent version of the test.
 If \code{TRUE}, the p-value is computed using simulations.
 If \code{FALSE}, an asymptotic version (Gaussian) of the p-value is computed.
 If \code{"auto"}, the method is automatically selected according
 to the sample sizes of the two samples: simulations are used if the smallest
-sample size is smaller than 150 otherwise the asymptotic
+sample has a size smaller than 150 otherwise the asymptotic
 approximation is used.}
+
+\item{N}{the number of replications when the simulation approach is used to compute the p-value of the test.}
 
 \item{ties.break}{the method used to break ties in case there are ties in the x or y vectors. Can be \code{"none"} or \code{"random"}.}
 

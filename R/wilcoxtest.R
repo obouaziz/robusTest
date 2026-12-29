@@ -4,13 +4,14 @@
 #' works for independent and paired variables by using corrected versions of the Wilcoxon (or equivalently Mann-Whitney in the two-sample case) for one and two-sample tests.
 #' @param x,y two continuous variables.
 #' @param alternative indicates the alternative hypothesis and must be one of "two.sided", "greater" or "less".
-#' @param simu A logical value or the character string `"auto"`. It is used only for the independent version of the test.
+#' @param simu a logical value or the character string `"auto"`. It is used only for the independent version of the test.
 #' If `TRUE`, the p-value is computed using simulations.
 #' If `FALSE`, an asymptotic version (Gaussian) of the p-value is computed.
 #' If `"auto"`, the method is automatically selected according
 #' to the sample sizes of the two samples: simulations are used if the smallest
-#' sample size is smaller than 150 otherwise the asymptotic
+#' sample has a size smaller than 150 otherwise the asymptotic
 #' approximation is used.
+#' @param N the number of replications when the simulation approach is used to compute the p-value of the test.
 #' @param ties.break the method used to break ties in case there are ties in the x or y vectors. Can be \code{"none"} or \code{"random"}.
 #' @param paired a logical value. If \code{paired=TRUE}, you must provide values for \code{x} and \code{y} (of same length)
 #' and the paired test is implemented. If \code{paired=FALSE}, the paired test is implemented when \code{y} is null and

@@ -4,7 +4,7 @@
 \alias{simulecdf_wilcox}
 \title{Simulate the distribution of the test statistic for the two-sample Wilcoxon test under the null assumption of equal distributions}
 \usage{
-simulecdf_wilcox(n1, n2, N = 5e+05)
+simulecdf_wilcox(n1, n2, N = 1e+05)
 }
 \arguments{
 \item{n1}{the size of the first sample.}
