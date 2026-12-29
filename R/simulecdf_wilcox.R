@@ -21,7 +21,7 @@
 #' @seealso \code{\link{wilcoxtest}}.
 #' @export
 
-simulecdf_wilcox<-function(n1,n2, N=500000){
+simulecdf_wilcox<-function(n1,n2, N=100000){
   T1 <- numeric(N)
   for(i in 1:N)
   {

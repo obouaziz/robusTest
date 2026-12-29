@@ -88,9 +88,9 @@
 #' mean(res1<0.05)
 #' mean(res2<0.05)}
 
-wilcoxtest <- function(x,y=NULL,alternative="two.sided",simu="auto",N=500000,ties.break="none",paired=FALSE,...) {UseMethod("wilcoxtest")}
+wilcoxtest <- function(x,y=NULL,alternative="two.sided",simu="auto",N=100000,ties.break="none",paired=FALSE,...) {UseMethod("wilcoxtest")}
 #' @export
-wilcoxtest.default=function(x,y=NULL,alternative="two.sided",simu="auto",N=500000,ties.break="none",paired=FALSE,...)
+wilcoxtest.default=function(x,y=NULL,alternative="two.sided",simu="auto",N=100000,ties.break="none",paired=FALSE,...)
 {
   Message=FALSE
   if (paired==TRUE)
@@ -245,7 +245,7 @@ wilcoxtest.default=function(x,y=NULL,alternative="two.sided",simu="auto",N=50000
 }
 
 #' @export
-wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",simu="auto",N=500000,ties.break="none",paired=FALSE,...)
+wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",simu="auto",N=100000,ties.break="none",paired=FALSE,...)
   #wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",ties.break="none",paired=FALSE)
 {
   mf <- stats::model.frame(formula=formula, data=data)
