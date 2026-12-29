@@ -5,14 +5,19 @@
 #' empirical cumulative distribution functions using Monte-Carlo simulations.
 #' @param n the size of the sample.
 #' @param N the number of replications in the Monte-Carlo simulation.
-#' @details Let \eqn{(x1,y1), ..., (x_n,y_n)} be a bivariate sample of \code{n} independent continuous uniform variables.
+#' @details Let \eqn{(x_1,y_1), ..., (x_n,y_n)}{(x1,y1), ..., (xn,yn)} be a bivariate sample of \code{n} independent continuous uniform variables.
 #' Its corresponding bivariate e.c.d.f. (empirical cumulative distribution function)
 #' Fn is defined as:
-#'
-#' Fn(t1,t2) = #\code{{xi<=t1,yi<=t2}/n = sum_{i=1}^n Indicator(xi<=t1,yi<=t2)/n}.
+#' \deqn{
+#' F_n(t_1,t_2) =
+#' \frac{1}{n}\sum_{i=1}^n
+#' \mathbf{1}\{X_i \leq t_1,Y_i \leq t_2\}
+#' }{
+#' Fn(t1,t2) = (1/n) sum_i=1^n I(Xi <= t1, Yi <= t2)
+#' }
 #'
 #' Let Fn(t1) and Fn(t2) be the marginals e.c.d.f. Based on N Monte_Carlo simulations,
-#' the function computes the e.c.d.f. of \deqn{n^(1/2) sup_{t1,t2} |Fn(t1,t2)-Fn(t1)*Fn(t2)|.}
+#' the function computes the e.c.d.f. of \deqn{\sqrt{n}\sup_{t_1,t_2}|F_n(t_1,t_2)-F_n(t_1)\cdot F_n(t_2)|}{n^(1/2) sup_{t1,t2} |Fn(t1,t2)-Fn(t1)*Fn(t2)|.}
 #'
 #' @return Returns the e.c.d.f. based on the N Monte_Carlo simulations. The returned object
 #' is a stepfun object obtained from the function \code{ecdf}.

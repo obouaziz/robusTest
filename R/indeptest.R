@@ -14,7 +14,7 @@
 #' @details For two continuous variables, \code{indeptest} tests H0 X and Y are independent
 #' against H1 X and Y are not independent.
 #'
-#' For observations (x1,y1), ..., (x_n,y_n), the bivariate e.c.d.f.
+#' For observations \eqn{(x_1,y_1)}{(x1,y1)}, ..., \eqn{(x_n,y_n)}{(xn,yn)}, the bivariate e.c.d.f.
 #' (empirical cumulative distribution function) Fn is defined as:
 #' \deqn{
 #' F_n(t_1,t_2) =
@@ -24,7 +24,7 @@
 #' Fn(t1,t2) = (1/n) sum_i=1^n I(Xi <= t1, Yi <= t2)
 #' }
 #'
-#' Let Fn(t1) and Fn(t2) be the marginals e.c.d.f. The test statistic is defined as:
+#' Let \eqn{F_n(t_1)}{Fn(t1)} and \eqn{F_n(t_2)}{Fn(t2)} be the marginals e.c.d.f. The test statistic is defined as:
 #' \deqn{\sqrt{n}\sup_{t_1,t_2}|F_n(t_1,t_2)-F_n(t_1)\cdot F_n(t_2)|}{n^(1/2) sup_{t1,t2} |Fn(t1,t2)-Fn(t1)*Fn(t2)|.}
 #'
 #'Under H0 the test statistic is distribution free and is equivalent to

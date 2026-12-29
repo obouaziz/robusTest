@@ -4,6 +4,13 @@
 #' works for independent and paired variables by using corrected versions of the Wilcoxon (or equivalently Mann-Whitney in the two-sample case) for one and two-sample tests.
 #' @param x,y two continuous variables.
 #' @param alternative indicates the alternative hypothesis and must be one of "two.sided", "greater" or "less".
+#' @param simu A logical value or the character string `"auto"`. It is used only for the independent version of the test.
+#' If `TRUE`, the p-value is computed using simulations.
+#' If `FALSE`, an asymptotic version (Gaussian) of the p-value is computed.
+#' If `"auto"`, the method is automatically selected according
+#' to the sample sizes of the two samples: simulations are used if the smallest
+#' sample size is smaller than 150 otherwise the asymptotic
+#' approximation is used.
 #' @param ties.break the method used to break ties in case there are ties in the x or y vectors. Can be \code{"none"} or \code{"random"}.
 #' @param paired a logical value. If \code{paired=TRUE}, you must provide values for \code{x} and \code{y} (of same length)
 #' and the paired test is implemented. If \code{paired=FALSE}, the paired test is implemented when \code{y} is null and
@@ -81,9 +88,9 @@
 #' mean(res1<0.05)
 #' mean(res2<0.05)}
 
-wilcoxtest <- function(x,y=NULL,alternative="two.sided",ties.break="none",paired=FALSE,...) {UseMethod("wilcoxtest")}
+wilcoxtest <- function(x,y=NULL,alternative="two.sided",simu="auto",N=500000,ties.break="none",paired=FALSE,...) {UseMethod("wilcoxtest")}
 #' @export
-wilcoxtest.default=function(x,y=NULL,alternative="two.sided",ties.break="none",paired=FALSE,...)
+wilcoxtest.default=function(x,y=NULL,alternative="two.sided",simu="auto",N=500000,ties.break="none",paired=FALSE,...)
 {
   Message=FALSE
   if (paired==TRUE)
@@ -123,6 +130,13 @@ wilcoxtest.default=function(x,y=NULL,alternative="two.sided",ties.break="none",p
     V <- var(H)
     Tn <- sqrt(n)*((sum(R)-sum(Diag))/(n*(n-1))-0.5)/(2*sqrt(V))
     pairedTest<-TRUE
+    if (alternative=="two.sided" | alternative=="t"){
+      Pval <- 2*(1-pnorm(abs(Tn)))}
+    if (alternative=="less"| alternative=="l"){
+      Pval <- pnorm(Tn)}
+    if (alternative=="greater"| alternative=="g"){
+      Pval <- 1-pnorm(Tn)}
+    simu=FALSE
   }
   if (paired==FALSE)
   {
@@ -161,8 +175,21 @@ wilcoxtest.default=function(x,y=NULL,alternative="two.sided",ties.break="none",p
       V <- var(H)
       Tn <- sqrt(n)*((sum(R)-sum(Diag))/(n*(n-1))-0.5)/(2*sqrt(V))
       pairedTest<-TRUE
+      if (alternative=="two.sided" | alternative=="t"){
+        Pval <- 2*(1-pnorm(abs(Tn)))}
+      if (alternative=="less"| alternative=="l"){
+        Pval <- pnorm(Tn)}
+      if (alternative=="greater"| alternative=="g"){
+        Pval <- 1-pnorm(Tn)}
+      simu=FALSE
     } else {
       #Perform the two sample test with X and Y being two independent variables
+      if (length(simu) != 1 || is.na(simu) ||
+          !(identical(simu, TRUE) ||
+            identical(simu, FALSE) ||
+            identical(simu, "auto"))) {
+        stop("simu must be TRUE, FALSE or 'auto'.")
+      }
       n <- length(x)
       m <- length(y)
       ties=x%in%y
@@ -174,41 +201,58 @@ wilcoxtest.default=function(x,y=NULL,alternative="two.sided",ties.break="none",p
           Message=TRUE
         }
       }
-      R <- array(0,dim=c(n,m))
-      for(i in 1:n)
-      {
-        for(j in 1:m)
-        {
-          R[i,j]<-(y[j]>x[i])
-        }
-      }
-      H <- apply(R,1,mean)
-      G <- apply(R,2,mean)
+      R <- outer(x, y, `<`)  #instead of the double loop
+      H <- rowMeans(R) #faster than apply()
+      G <- colMeans(R) #faster than apply()
       V <- var(H)/n + var(G)/m
-      Tn <- (mean(R)-0.5)/sqrt(V)
+      Tn <- (mean(H)-0.5)/sqrt(V)
       pairedTest<-FALSE
+      if (identical(simu, "auto")) {
+        simu <- min(n, m) < 150
+      }
+      if (alternative=="two.sided" | alternative=="t"){
+        if (simu==TRUE){
+          wilcox_stattest <- simulecdf_wilcox(n,m,N)
+          wilcox_ecdf <- stats::ecdf(abs(wilcox_stattest))
+          Pval <- 2*(1-wilcox_ecdf(abs(Tn)))
+      } else {
+        Pval <- 2*(1-pnorm(abs(Tn)))
+      }
+      }
+      if (alternative=="less"| alternative=="l"){
+        if (simu==TRUE){
+          wilcox_stattest <- simulecdf_wilcox(n,m,N)
+          wilcox_ecdf <- stats::ecdf(wilcox_stattest)
+          Pval <- wilcox_ecdf(Tn)
+          } else {
+        Pval <- pnorm(Tn)
+          }
+      }
+      if (alternative=="greater"| alternative=="g"){
+        if (simu==TRUE){
+          wilcox_stattest <- simulecdf_wilcox(n,m,N)
+          wilcox_ecdf <- stats::ecdf(wilcox_stattest)
+          Pval <- 1-wilcox_ecdf(Tn)
+        } else {
+          Pval <- 1-pnorm(Tn)
+        }
+        }
     }
   }
-  if (alternative=="two.sided" | alternative=="t"){
-    Pval <- 2*(1-pnorm(abs(Tn)))}
-  if (alternative=="less"| alternative=="l"){
-    Pval <- pnorm(Tn)}
-  if (alternative=="greater"| alternative=="g"){
-    Pval <- 1-pnorm(Tn)}
-  result <- list(statistic=Tn, p.value=Pval, alternative=alternative,pairedTest=pairedTest,Message=Message)
+  result <- list(statistic=Tn, p.value=Pval, alternative=alternative,pairedTest=pairedTest,simu=simu,Message=Message)
   class(result)<-"testW"
   return(result)
 }
 
 #' @export
-wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",ties.break="none",paired=FALSE,...)
+wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",simu="auto",N=500000,ties.break="none",paired=FALSE,...)
   #wilcoxtest.formula=function(formula,data=list(),alternative="two.sided",ties.break="none",paired=FALSE)
 {
   mf <- stats::model.frame(formula=formula, data=data)
   response <- attr(attr(mf, "terms"), "response")
   Fact<-factor(mf[[-response]])
   DATA <- stats::setNames(split(mf[[response]], Fact), c("x", "y"))
-  result <- wilcoxtest.default(DATA[[1]],DATA[[2]],alternative=alternative,ties.break = ties.break,paired=paired)
+  result <- wilcoxtest.default(DATA[[1]],DATA[[2]],alternative=alternative,simu=simu,N=N,ties.break = ties.break,paired=paired)
   return(result)
 }
 
@@ -236,8 +280,12 @@ print.testW <- function(x, ...)
   if (x$Message==TRUE) {
     cat("\nTies were detected in the dataset and they were randomly broken")
   }
+  if (x$simu==TRUE) {
+    cat("\nThe p-value was computed using a simulation approach")
+  }
+  if (x$simu==FALSE) {
+    cat("\nThe p-value was computed using its asymptotic distribution (Gaussian)")
+  }
 }
-
-
 
 

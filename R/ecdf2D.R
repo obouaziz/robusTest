@@ -6,9 +6,9 @@
 #' the number of tied observations at that value.
 #'
 #' For observations (x1,y1), ..., (x_n,y_n), Fn is defined as
-#' \deqn{Fn(t1,t2) = 1/n sum_{i=1}^n Indicator(xi<=t1,yi<=t2)}
+#' \deqn{F_n(t_1,t_2) = \frac{1}{n} \sum_{i=1}^n \mathbf 1_{x_i\leq t_1,y_i\leq t_2}}{Fn(t1,t2) = 1/n sum_{i=1}^n Indicator(xi<=t1,yi<=t2)}
 #'
-#' @return The result is returned as a matrix of dimension (n*n) where the entry (i,j) corresponds to Fn(xi,yj), i=1, ...,n,
+#' @return The result is returned as a matrix of dimension (n*n) where the entry (i,j) corresponds to \eqn{F_n(x_i,y_j)}{Fn(xi,yj)}, i=1, ...,n,
 #' j=1, ...,n.
 #' @note Missing values are removed such that if a value of \code{x} (resp. \code{y}) is missing then the corresponding
 #' values of both \code{x} and \code{y} are removed. The bidimensional e.c.d.f. is then computed on the remaining elements.
