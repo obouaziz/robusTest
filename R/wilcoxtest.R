@@ -215,7 +215,7 @@ wilcoxtest.default=function(x,y=NULL,alternative="two.sided",simu="auto",N=10000
         if (simu==TRUE){
           wilcox_stattest <- simulecdf_wilcox(n,m,N)
           wilcox_ecdf <- stats::ecdf(abs(wilcox_stattest))
-          Pval <- 2*(1-wilcox_ecdf(abs(Tn)))
+          Pval <- 1-wilcox_ecdf(abs(Tn))
       } else {
         Pval <- 2*(1-pnorm(abs(Tn)))
       }
