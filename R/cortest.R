@@ -194,15 +194,15 @@ cortest.default=function(x,y,alternative="two.sided",method="pearson",ties.break
     estimate=2*(sum(R)/(n*(n-1))-0.5)
     Tn <- sqrt(n)*estimate/(4*sqrt(V))
     if (alternative=="two.sided" | alternative=="t"){
-      Pval <- 2*(1-pnorm(abs(Tn)))
+      Pval <- pval_kend_alt_two(Tn,n)#2*(1-pnorm(abs(Tn)))
       CIl <- -qnorm(1-alpha/2)*(4*sqrt(V))/sqrt(n)+estimate
       CIr <- qnorm(1-alpha/2)*(4*sqrt(V))/sqrt(n)+estimate}
     if (alternative=="less"| alternative=="l"){
-      Pval <- pnorm(Tn)
+      Pval <- pval_kend_alt_less(Tn,n)#pnorm(Tn)
       CIl <- -1
       CIr <- qnorm(1-alpha)*(4*sqrt(V))/sqrt(n)+estimate}
     if (alternative=="greater"| alternative=="g"){
-      Pval <- 1-pnorm(Tn)
+      Pval <- pval_kend_alt_great(Tn,n)#1-pnorm(Tn)
       CIl <- qnorm(alpha)*(4*sqrt(V))/sqrt(n)+estimate
       CIr <- 1}
   }
@@ -350,6 +350,50 @@ pval_pear_alt_great<-function(Tn,n)
     Pval<-1-funstep(Tn)
   } else {
     Pval <- 1-pt(Tn,n-2)
+  }
+  return(Pval)
+}
+
+pval_kend_alt_two<-function(Tn,n)
+{
+  if (n<=129){
+    y1<-(1:(2e5))/(2e5)
+    y1<-y1[c(seq(10,40000,by=40),seq(40000,160000,by=600),seq(160040,2e5,by=40))]
+    x1<-robust_Kendall_table[[n]]
+    funstep<-stats::stepfun(x1,c(0,y1))
+    Pval<-1-funstep(abs(Tn))+funstep(-abs(Tn))
+  } else {
+    Pval <- 2*(1-pnorm(abs(Tn)))
+  }
+  return(Pval)
+}
+
+pval_kend_alt_less<-function(Tn,n)
+{
+  if (n<=129){
+    y1<-(1:(2e5))/(2e5)
+    y1<-y1[c(seq(10,40000,by=40),seq(40000,160000,by=600),seq(160040,2e5,by=40))]
+    #y1<-y1[seq(1,2e5,by=6)]
+    x1<-robust_Kendall_table[[n]]
+    funstep<-stats::stepfun(x1,c(0,y1))
+    Pval<-funstep(Tn)
+  } else {
+    Pval <- pnorm(Tn)
+  }
+  return(Pval)
+}
+
+pval_kend_alt_great<-function(Tn,n)
+{
+  if (n<=129){
+    y1<-(1:(2e5))/(2e5)
+    y1<-y1[c(seq(10,40000,by=40),seq(40000,160000,by=600),seq(160040,2e5,by=40))]
+    #y1<-y1[seq(1,2e5,by=6)]
+    x1<-robust_Kendall_table[[n]]
+    funstep<-stats::stepfun(x1,c(0,y1))
+    Pval<-1-funstep(Tn)
+  } else {
+    Pval <- 1-pnorm(Tn)
   }
   return(Pval)
 }
